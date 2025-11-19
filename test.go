@@ -26,7 +26,6 @@ func Registrate(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Ошибка выполения шаблона", http.StatusInternalServerError)
 	}
 }
-}
 
 // RegisterHandler - обрабатывает POST запрос регистрации нового пользователя
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
@@ -41,7 +40,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		hash, _ := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 		user := storage.User{
 			Username: username,
-			Password: string(hash), 
+			Password: string(hash),
 		}
 
 		// Сохраняем пользователя в базу данных
@@ -67,7 +66,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 // LoginHandler - обрабатывает POST запрос входа пользователя
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println("LoginHandler вызван, метод:", r.Method)
-	
+
 	// Проверяем метод запроса
 	if r.Method != "POST" {
 		log.Println("Метод не POST, редирект на /")
@@ -134,30 +133,30 @@ func handleRequest() {
 	// Настройка для раздачи статических файлов (CSS, JS, изображения)
 	fs := http.FileServer(http.Dir("./static"))
 	http.Handle("/static/", http.StripPrefix("/static/", fs))
-	
+
 	// Маршруты для страниц
 	http.HandleFunc("/registrate", Registrate)    // GET - показать форму регистрации
 	http.HandleFunc("/", Entrance)                // GET - показать форму входа
 	http.HandleFunc("/register", RegisterHandler) // POST - обработать регистрацию
 	http.HandleFunc("/login", LoginHandler)       // POST - обработать вход
 	http.HandleFunc("/welcome", Welcome)          // GET - страница после входа
-	
+
 	// Запуск HTTP сервера на порту 8080
 	http.ListenAndServe(":8080", nil)
 }
 
 func main() {
 	var err error
-	
+
 	// Инициализация P2P узла
 	Node, err = p2p.NewNode()
 	if err != nil {
 		log.Fatal(err)
 	}
-	
+
 	// Запуск прослушивания P2P сообщений в фоновом режиме
 	Node.ListenPubSub()
-	
+
 	// Инициализация базы данных BadgerDB
 	storage.InitBadger("./data")
 
